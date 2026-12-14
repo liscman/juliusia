@@ -1,1 +1,206 @@
-console.log('Happy developing ✨')
+// 1. Dane wspomnień (podmień współrzędne, daty, zdjęcia i opisy na swoje)
+const memories = [
+    {
+        id: 1,
+        title: "Pierwsze spotkanie",
+        date: "2024-05-12",
+        dateLabel: "12 maja 2024",
+        coords: [51.1079, 17.0385],
+        description: "Krótki opis tego momentu i dlaczego jest dla Ciebie ważny.",
+        images: [
+            "assets/images/spotkanie1.jpg"
+        ]
+    },
+    {
+        id: 2,
+        title: "Wspólny wyjazd",
+        date: "2024-08-20",
+        dateLabel: "20 sierpnia 2024",
+        coords: [51.207, 16.1553],
+        description: "Kolejne miejsce na mapie, które pojawi się wraz z przesunięciem osi czasu.",
+        images: [
+            "assets/images/wyjazd1.jpg"
+        ]
+    }
+];
+
+// 2. Playlistę podmień na swoje pliki w assets/audio/
+const playlist = [
+    {
+        title: "Utwór 1 — Tytuł",
+        src: "assets/audio/track1.mp3"
+    },
+    {
+        title: "Utwór 2 — Tytuł",
+        src: "assets/audio/track2.mp3"
+    }
+];
+
+// --- MAPA LEAFLET ---
+const map = L.map("map", {
+    zoomControl: false
+}).setView([51.15, 16.6], 8);
+
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: "&copy; OpenStreetMap"
+}).addTo(map);
+
+const markersLayer = L.layerGroup().addTo(map);
+
+// --- PANEL WSPOMNIENIA ---
+const drawer = document.getElementById("memory-drawer");
+const closeDrawerBtn = document.getElementById("close-drawer");
+const memoryTitle = document.getElementById("memory-title");
+const memoryDate = document.getElementById("memory-date");
+const memoryGallery = document.getElementById("memory-gallery");
+const memoryDescription = document.getElementById("memory-description");
+
+function openMemoryDrawer(memory) {
+    memoryTitle.textContent = memory.title;
+    memoryDate.textContent = memory.dateLabel;
+    memoryDescription.textContent = memory.description;
+
+    memoryGallery.innerHTML = "";
+    (memory.images || []).forEach((imgSrc) => {
+        const img = document.createElement("img");
+        img.src = imgSrc;
+        img.alt = memory.title;
+        memoryGallery.appendChild(img);
+    });
+
+    drawer.classList.add("open");
+    drawer.setAttribute("aria-hidden", "false");
+}
+
+function closeMemoryDrawer() {
+    drawer.classList.remove("open");
+    drawer.setAttribute("aria-hidden", "true");
+}
+
+closeDrawerBtn.addEventListener("click", closeMemoryDrawer);
+map.on("click", closeMemoryDrawer);
+
+// --- OŚ CZASU I PINESKI ---
+const sortedMemories = [...memories].sort(
+    (a, b) => new Date(a.date) - new Date(b.date)
+);
+
+const timelineSlider = document.getElementById("timeline-slider");
+const timelineLabel = document.getElementById("timeline-label");
+const timelineDate = document.getElementById("timeline-date");
+
+timelineSlider.min = 0;
+timelineSlider.max = sortedMemories.length;
+timelineSlider.value = sortedMemories.length;
+
+function renderPinsUpTo(count) {
+    markersLayer.clearLayers();
+
+    const visibleMemories = sortedMemories.slice(0, count);
+
+    visibleMemories.forEach((memory) => {
+        const marker = L.marker(memory.coords).addTo(markersLayer);
+        marker.on("click", (e) => {
+            L.DomEvent.stopPropagation(e);
+            openMemoryDrawer(memory);
+            map.panTo(memory.coords);
+        });
+    });
+
+    if (count === 0) {
+        timelineLabel.textContent = "Początek";
+        timelineDate.textContent = "";
+    } else if (count >= sortedMemories.length) {
+        timelineLabel.textContent = "Wszystkie momenty";
+        const last = sortedMemories[sortedMemories.length - 1];
+        timelineDate.textContent = last ? last.dateLabel : "";
+    } else {
+        const current = sortedMemories[count - 1];
+        timelineLabel.textContent = `Do: ${current.title}`;
+        timelineDate.textContent = current.dateLabel;
+    }
+}
+
+timelineSlider.addEventListener("input", (e) => {
+    renderPinsUpTo(Number(e.target.value));
+});
+
+renderPinsUpTo(sortedMemories.length);
+
+// --- ODTWARZACZ MUZYKI ---
+const audio = document.getElementById("audio-element");
+const trackTitle = document.getElementById("track-title");
+const playBtn = document.getElementById("play-btn");
+const prevBtn = document.getElementById("prev-btn");
+const nextBtn = document.getElementById("next-btn");
+const progressBar = document.getElementById("progress-bar");
+
+let currentTrackIndex = 0;
+let isSeeking = false;
+
+function loadTrack(index, autoPlay = false) {
+    if (!playlist.length) {
+        trackTitle.textContent = "Brak utworu";
+        return;
+    }
+    currentTrackIndex = (index + playlist.length) % playlist.length;
+    const track = playlist[currentTrackIndex];
+    audio.src = track.src;
+    trackTitle.textContent = track.title;
+    progressBar.value = 0;
+
+    if (autoPlay) {
+        audio.play().catch(() => {});
+    }
+}
+
+function updatePlayButton() {
+    playBtn.textContent = audio.paused ? "▶" : "⏸";
+}
+
+playBtn.addEventListener("click", () => {
+    if (!playlist.length) return;
+    if (!audio.src) {
+        loadTrack(currentTrackIndex, true);
+        return;
+    }
+    if (audio.paused) {
+        audio.play().catch(() => {});
+    } else {
+        audio.pause();
+    }
+});
+
+prevBtn.addEventListener("click", () => {
+    loadTrack(currentTrackIndex - 1, !audio.paused);
+});
+
+nextBtn.addEventListener("click", () => {
+    loadTrack(currentTrackIndex + 1, !audio.paused);
+});
+
+audio.addEventListener("play", updatePlayButton);
+audio.addEventListener("pause", updatePlayButton);
+audio.addEventListener("ended", () => {
+    loadTrack(currentTrackIndex + 1, true);
+});
+
+audio.addEventListener("timeupdate", () => {
+    if (isSeeking || !audio.duration) return;
+    progressBar.value = (audio.currentTime / audio.duration) * 100;
+});
+
+progressBar.addEventListener("input", () => {
+    isSeeking = true;
+});
+
+progressBar.addEventListener("change", () => {
+    if (audio.duration) {
+        audio.currentTime = (Number(progressBar.value) / 100) * audio.duration;
+    }
+    isSeeking = false;
+});
+
+if (playlist.length) {
+    loadTrack(0, false);
+}
