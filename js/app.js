@@ -1,13 +1,13 @@
-// 1. Dane wspomnień (id odpowiada nazwie podfolderu w assets/images/<id>/)
+// 1. Dane wspomnień (id powinno odpowiadać podfolderowi w assets/images/<id>/)
 const memories = [
     {
-        id: 1,
+        id: "jul",
         title: "Pierwsze spotkanie",
         date: "2024-05-12",
         dateLabel: "12 maja 2024",
         coords: [51.1079, 17.0385],
         description: "Krótki opis tego momentu i dlaczego jest dla Ciebie ważny.",
-        images: imagesByMemory["jul"] || []
+        images: []
     },
     {
         id: 2,
@@ -16,11 +16,11 @@ const memories = [
         dateLabel: "20 sierpnia 2024",
         coords: [51.207, 16.1553],
         description: "Kolejne miejsce na mapie, które pojawi się wraz z przesunięciem osi czasu.",
-        images: imagesByMemory[""] || []
+        images: []
     }
 ];
 
-// Dane z js/media.js (z zabezpieczeniem, gdyby plik był pusty)
+// Dane z js/media.js (z zabezpieczeniem, gdyby plik był pusty lub folderu jeszcze nie było)
 const activePlaylist = typeof playlist !== "undefined" ? playlist : [];
 const activeImagesByMemory = typeof imagesByMemory !== "undefined" ? imagesByMemory : {};
 
@@ -43,13 +43,19 @@ L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
 
 const markersLayer = L.layerGroup().addTo(map);
 
-// --- PANEL WSPOMNIENIA ---
+// --- PANEL WSPOMNIENIA I PASEK OSI CZASU ---
 const drawer = document.getElementById("memory-drawer");
 const closeDrawerBtn = document.getElementById("close-drawer");
 const memoryTitle = document.getElementById("memory-title");
 const memoryDate = document.getElementById("memory-date");
 const memoryGallery = document.getElementById("memory-gallery");
 const memoryDescription = document.getElementById("memory-description");
+const timelineBar = document.getElementById("timeline-bar");
+
+function setTimelineVisibility(isVisible) {
+    if (!timelineBar) return;
+    timelineBar.classList.toggle("is-hidden", !isVisible);
+}
 
 function openMemoryDrawer(memory) {
     memoryTitle.textContent = memory.title;
@@ -64,6 +70,7 @@ function openMemoryDrawer(memory) {
         memoryGallery.appendChild(img);
     });
 
+    setTimelineVisibility(false);
     drawer.classList.add("open");
     drawer.setAttribute("aria-hidden", "false");
 }
@@ -71,6 +78,7 @@ function openMemoryDrawer(memory) {
 function closeMemoryDrawer() {
     drawer.classList.remove("open");
     drawer.setAttribute("aria-hidden", "true");
+    setTimelineVisibility(true);
 }
 
 closeDrawerBtn.addEventListener("click", closeMemoryDrawer);

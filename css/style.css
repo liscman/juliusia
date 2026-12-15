@@ -51,6 +51,13 @@ body {
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border: 1px solid var(--border);
+    transition: transform 0.25s ease, opacity 0.2s ease;
+}
+
+#timeline-bar.is-hidden {
+    transform: translateY(140%);
+    opacity: 0;
+    pointer-events: none;
 }
 
 .timeline-header {
@@ -88,8 +95,8 @@ body {
     display: grid;
     grid-template-columns: 1fr auto;
     grid-template-areas:
-    "title controls"
-    "progress progress";
+        "title controls"
+        "progress progress";
     align-items: center;
     gap: 8px 12px;
 }
@@ -213,8 +220,13 @@ body {
 @media (min-width: 768px) {
     #timeline-bar {
         left: 50%;
+        right: auto;
         transform: translateX(-50%);
         width: min(520px, calc(100% - 32px));
+    }
+
+    #timeline-bar.is-hidden {
+        transform: translate(-50%, 140%);
     }
 
     #memory-drawer {
