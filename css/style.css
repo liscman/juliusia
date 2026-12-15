@@ -622,3 +622,15 @@ body {
         transform: translateY(calc(100% + 40px));
     }
 }
+
+#volume-bar {
+    width: 78px;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+@media (max-width: 420px) {
+    #volume-bar {
+        width: 56px;
+    }
+}

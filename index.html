@@ -74,8 +74,17 @@
 
     <div class="player-controls">
         <button id="prev-btn" type="button" aria-label="Poprzedni utwór">⏮</button>
-        <button id="play-btn" type="button" aria-label="Odtwórz / Pauza">▶</button>
+        <button id="play-btn" type="button" aria-label="Odtwórz lub wstrzymaj">▶</button>
         <button id="next-btn" type="button" aria-label="Następny utwór">⏭</button>
+        <input
+                id="volume-bar"
+                type="range"
+                min="0"
+                max="1"
+                step="0.01"
+                value="0.8"
+                aria-label="Głośność"
+        />
     </div>
 
     <div class="progress-wrapper">

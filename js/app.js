@@ -367,3 +367,23 @@ setTimeout(() => map.invalidateSize(), 100);
 
     container.replaceChildren(fragment);
 })();
+
+const volumeBar = document.getElementById("volume-bar");
+const VOLUME_STORAGE_KEY = "lcards_player_volume";
+
+if (volumeBar) {
+    const savedVolume = Number(localStorage.getItem(VOLUME_STORAGE_KEY));
+    const initialVolume =
+        !Number.isNaN(savedVolume) && savedVolume >= 0 && savedVolume <= 1
+            ? savedVolume
+            : Number(volumeBar.value);
+
+    audio.volume = initialVolume;
+    volumeBar.value = String(initialVolume);
+
+    volumeBar.addEventListener("input", (e) => {
+        const vol = Number(e.target.value);
+        audio.volume = vol;
+        localStorage.setItem(VOLUME_STORAGE_KEY, String(vol));
+    });
+}
