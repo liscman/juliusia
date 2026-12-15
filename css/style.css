@@ -30,6 +30,61 @@ body {
     color: var(--text-main);
 }
 
+/* Losowo rozsiane serduszka w tle (wypełniane przez spawnAmbientHearts w JS) */
+#ambient-hearts {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.ambient-heart {
+    --x: 50%;
+    --y: 50%;
+    --size: 16px;
+    --heart-color: #ff4d8d;
+    --opacity: 0.25;
+    --rot: 0deg;
+    --dx: 8px;
+    --dy: 10px;
+    --duration: 12s;
+    --delay: 0s;
+
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--size);
+    height: var(--size);
+    color: var(--heart-color);
+    opacity: var(--opacity);
+    transform: translate(-50%, -50%) rotate(var(--rot));
+    animation: ambientHeartDrift var(--duration) ease-in-out var(--delay) infinite alternate;
+    filter: drop-shadow(0 0 10px rgba(255, 77, 141, 0.32));
+    will-change: transform;
+}
+
+.ambient-heart svg {
+    width: 100%;
+    height: 100%;
+    fill: currentColor;
+    display: block;
+}
+
+@keyframes ambientHeartDrift {
+    0% {
+        transform: translate(-50%, -50%) rotate(var(--rot)) scale(0.95);
+    }
+    50% {
+        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy)))
+        rotate(calc(var(--rot) + 8deg)) scale(1.06);
+    }
+    100% {
+        transform: translate(calc(-50% - var(--dx)), calc(-50% - var(--dy)))
+        rotate(calc(var(--rot) - 6deg)) scale(0.98);
+    }
+}
+
 /* Mapa w ramce */
 #map-container {
     position: fixed;
@@ -40,11 +95,11 @@ body {
     height: min(56dvh, 460px);
     border-radius: 24px;
     overflow: hidden;
-    border: 1.5px solid rgba(255, 110, 165, 0.28);
+    border: 1.5px solid rgba(255, 110, 165, 0.34);
     box-shadow:
-            0 20px 55px rgba(4, 2, 10, 0.82),
-            0 0 36px var(--violet-glow),
-            0 0 0 5px rgba(139, 92, 246, 0.06);
+            0 22px 55px rgba(5, 2, 12, 0.85),
+            0 0 42px rgba(168, 85, 247, 0.24),
+            0 0 0 5px rgba(255, 77, 141, 0.06);
     z-index: 1;
 }
 
@@ -145,12 +200,35 @@ body {
 }
 
 .header-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 12px var(--accent);
+    width: 18px;
+    height: 18px;
+    display: grid;
+    place-items: center;
     flex-shrink: 0;
+    animation: miniHeartBeat 1.8s ease-in-out infinite;
+}
+
+.header-dot::before {
+    content: "♥";
+    font-size: 1rem;
+    line-height: 1;
+    color: var(--accent);
+    filter: drop-shadow(0 0 8px rgba(255, 77, 141, 0.75));
+}
+
+@keyframes miniHeartBeat {
+    0%, 100% {
+        transform: scale(1);
+    }
+    25% {
+        transform: scale(1.18);
+    }
+    45% {
+        transform: scale(0.96);
+    }
+    65% {
+        transform: scale(1.1);
+    }
 }
 
 .header-titles {
@@ -183,11 +261,12 @@ body {
     font-size: 1rem;
     cursor: pointer;
     flex-shrink: 0;
-    transition: background 0.2s ease, transform 0.15s ease;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
 }
 
 #reset-view-btn:hover {
     background: rgba(255, 77, 141, 0.22);
+    border-color: rgba(255, 110, 165, 0.45);
 }
 
 #reset-view-btn:active {
@@ -268,6 +347,12 @@ body {
     font-weight: 500;
 }
 
+.track-info::before {
+    content: "♥ ";
+    color: var(--accent);
+    font-size: 0.82rem;
+}
+
 .player-controls {
     grid-area: controls;
     display: flex;
@@ -284,6 +369,11 @@ body {
     height: 34px;
     font-size: 0.85rem;
     cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.player-controls button:hover {
+    border-color: rgba(255, 110, 165, 0.45);
 }
 
 #play-btn {
@@ -291,7 +381,7 @@ body {
     height: 38px;
     background: var(--accent);
     border-color: transparent;
-    box-shadow: 0 4px 14px rgba(255, 77, 141, 0.45);
+    box-shadow: 0 4px 16px rgba(255, 77, 141, 0.45);
 }
 
 .progress-wrapper {
@@ -318,7 +408,8 @@ body {
     padding: 20px 18px calc(var(--player-height) + var(--safe-bottom) + 24px);
     border-radius: 22px 22px 0 0;
     background: var(--bg-drawer);
-    border-top: 1px solid var(--border);
+    border-top: 1px solid rgba(255, 110, 165, 0.28);
+    box-shadow: 0 -16px 40px rgba(6, 3, 15, 0.65);
     transform: translateY(105%);
     transition: transform 0.28s ease;
 }
@@ -352,6 +443,11 @@ body {
     font-size: 0.85rem;
     color: var(--text-muted);
     margin-bottom: 12px;
+}
+
+#memory-date::before {
+    content: "♥ ";
+    color: var(--accent);
 }
 
 #memory-gallery {
@@ -459,7 +555,7 @@ body {
         width: 380px;
         max-height: calc(100dvh - var(--player-height) - 140px);
         border-radius: 20px;
-        border: 1px solid var(--border);
+        border: 1px solid rgba(255, 110, 165, 0.28);
         padding-bottom: 20px;
         transform: translateY(calc(100% + 40px));
     }
