@@ -23,7 +23,24 @@ L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     attribution: "&copy; OpenStreetMap"
 }).addTo(map);
 
+const routeLayer = L.layerGroup().addTo(map);
 const markersLayer = L.layerGroup().addTo(map);
+
+const heartIcon = L.divIcon({
+    className: "heart-pin-wrapper",
+    html: `
+        <div class="heart-pin" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5
+                         2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09
+                         C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5
+                         c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+            </svg>
+        </div>
+    `,
+    iconSize: [34, 34],
+    iconAnchor: [17, 17]
+});
 
 // --- NAGŁÓWEK I RESET WIDOKU ---
 const memoriesCounter = document.getElementById("memories-counter");
@@ -91,11 +108,24 @@ timelineSlider.value = sortedMemories.length;
 
 function renderPinsUpTo(count) {
     markersLayer.clearLayers();
+    routeLayer.clearLayers();
 
     const visibleMemories = sortedMemories.slice(0, count);
 
+    if (visibleMemories.length >= 2) {
+        L.polyline(
+            visibleMemories.map((m) => m.coords),
+            {
+                color: "#ff6ea1",
+                weight: 2.5,
+                opacity: 0.75,
+                dashArray: "6 8"
+            }
+        ).addTo(routeLayer);
+    }
+
     visibleMemories.forEach((memory) => {
-        const marker = L.marker(memory.coords).addTo(markersLayer);
+        const marker = L.marker(memory.coords, { icon: heartIcon }).addTo(markersLayer);
         marker.on("click", (e) => {
             L.DomEvent.stopPropagation(e);
             openMemoryDrawer(memory);
@@ -224,3 +254,8 @@ progressBar.addEventListener("change", () => {
 if (activePlaylist.length) {
     loadTrack(0, false);
 }
+
+window.addEventListener("resize", () => {
+    map.invalidateSize();
+});
+setTimeout(() => map.invalidateSize(), 100);
