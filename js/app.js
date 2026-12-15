@@ -318,3 +318,52 @@ setTimeout(() => map.invalidateSize(), 100);
 
     container.replaceChildren(fragment);
 })();
+
+// --- POJEDYNCZE SERCA LATAJĄCE LOSOWO NA PIERWSZYM PLANIE ---
+(function spawnForegroundHearts() {
+    const container = document.getElementById("foreground-hearts");
+    if (!container) return;
+
+    const palette = ["#ff4d8d", "#ff75a8", "#ff9ebb", "#e879f9", "#f472b6"];
+    const count = (window.innerWidth < 768 ? 14 : 22)*5;
+    const fragment = document.createDocumentFragment();
+
+    for (let i = 0; i < count; i++) {
+        const el = document.createElement("span");
+        el.className = "foreground-heart";
+
+        const size = (14 + Math.random() * 18).toFixed(1);
+        const x = (5 + Math.random() * 90).toFixed(2);
+        const y = (10 + Math.random() * 80).toFixed(2);
+
+        // Losowy kierunek lotu (w górę, po skosie albo lekko w bok)
+        const angle = (-Math.PI * 0.85) + Math.random() * (Math.PI * 0.7);
+        const distance = 65 + Math.random() * 115;
+        const tx = (Math.cos(angle) * distance).toFixed(1);
+        const ty = (Math.sin(angle) * distance).toFixed(1);
+
+        const rot = (-30 + Math.random() * 60).toFixed(1);
+        const endRot = (Number(rot) + (-25 + Math.random() * 50)).toFixed(1);
+        const opacity = (0.15 + Math.random() * 0.8).toFixed(2);
+        const duration = (6 + Math.random() * 7).toFixed(1);
+        const delay = (-Math.random() * 9).toFixed(1);
+        const color = palette[Math.floor(Math.random() * palette.length)];
+
+        el.style.setProperty("--size", `${size}px`);
+        el.style.setProperty("--x", `${x}%`);
+        el.style.setProperty("--y", `${y}%`);
+        el.style.setProperty("--tx", `${tx}px`);
+        el.style.setProperty("--ty", `${ty}px`);
+        el.style.setProperty("--rot", `${rot}deg`);
+        el.style.setProperty("--end-rot", `${endRot}deg`);
+        el.style.setProperty("--opacity", opacity);
+        el.style.setProperty("--duration", `${duration}s`);
+        el.style.setProperty("--delay", `${delay}s`);
+        el.style.setProperty("--heart-color", color);
+
+        el.innerHTML = `<svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
+        fragment.appendChild(el);
+    }
+
+    container.replaceChildren(fragment);
+})();
