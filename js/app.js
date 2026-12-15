@@ -12,15 +12,28 @@ function getMemoryImages(memory) {
 }
 
 // --- MAPA LEAFLET ---
+const INITIAL_CENTER = [51.15, 16.6];
+const INITIAL_ZOOM = 8;
+
 const map = L.map("map", {
     zoomControl: false
-}).setView([51.15, 16.6], 8);
+}).setView(INITIAL_CENTER, INITIAL_ZOOM);
 
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     attribution: "&copy; OpenStreetMap"
 }).addTo(map);
 
 const markersLayer = L.layerGroup().addTo(map);
+
+// --- NAGŁÓWEK I RESET WIDOKU ---
+const memoriesCounter = document.getElementById("memories-counter");
+const resetViewBtn = document.getElementById("reset-view-btn");
+
+function formatMemoriesCount(visible, total) {
+    if (visible === 0) return `0 z ${total} momentów`;
+    if (visible === 1) return total === 1 ? "1 moment" : `1 z ${total} momentów`;
+    return visible === total ? `${total} momenty` : `${visible} z ${total} momentów`;
+}
 
 // --- PANEL WSPOMNIENIA I PASEK OSI CZASU ---
 const drawer = document.getElementById("memory-drawer");
@@ -90,6 +103,13 @@ function renderPinsUpTo(count) {
         });
     });
 
+    if (memoriesCounter) {
+        memoriesCounter.textContent = formatMemoriesCount(
+            visibleMemories.length,
+            sortedMemories.length
+        );
+    }
+
     if (count === 0) {
         timelineLabel.textContent = "Początek";
         timelineDate.textContent = "";
@@ -102,6 +122,23 @@ function renderPinsUpTo(count) {
         timelineLabel.textContent = `Do: ${current.title}`;
         timelineDate.textContent = current.dateLabel;
     }
+}
+
+if (resetViewBtn) {
+    resetViewBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const visible = sortedMemories.slice(0, Number(timelineSlider.value));
+        if (visible.length > 0) {
+            const bounds = L.latLngBounds(visible.map((m) => m.coords));
+            map.fitBounds(bounds, {
+                paddingTopLeft: [32, 96],
+                paddingBottomRight: [32, 190],
+                maxZoom: 12
+            });
+        } else {
+            map.setView(INITIAL_CENTER, INITIAL_ZOOM);
+        }
+    });
 }
 
 timelineSlider.addEventListener("input", (e) => {

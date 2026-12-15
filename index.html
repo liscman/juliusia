@@ -14,6 +14,21 @@
     <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
+<!-- Estetyczny pływający header -->
+<header id="app-header" aria-label="Nagłówek mapy wspomnień">
+    <div class="header-brand">
+        <span class="header-dot" aria-hidden="true"></span>
+        <div class="header-titles">
+            <h1 id="app-title">Nasza mapa wspomnień</h1>
+            <span id="memories-counter">0 momentów</span>
+        </div>
+    </div>
+
+    <button id="reset-view-btn" type="button" title="Pokaż wszystkie pineski" aria-label="Pokaż wszystkie pineski">
+        ⌖
+    </button>
+</header>
+
 <!-- Mapa na pełny ekran -->
 <main id="map-container" aria-label="Mapa wspomnień">
     <div id="map"></div>
