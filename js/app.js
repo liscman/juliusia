@@ -1,4 +1,4 @@
-// 1. Dane wspomnień (podmień współrzędne, daty, zdjęcia i opisy na swoje)
+// 1. Dane wspomnień (id odpowiada nazwie podfolderu w assets/images/<id>/)
 const memories = [
     {
         id: 1,
@@ -7,9 +7,7 @@ const memories = [
         dateLabel: "12 maja 2024",
         coords: [51.1079, 17.0385],
         description: "Krótki opis tego momentu i dlaczego jest dla Ciebie ważny.",
-        images: [
-            "assets/images/spotkanie1.jpg"
-        ]
+        images: imagesByMemory["jul"] || []
     },
     {
         id: 2,
@@ -18,23 +16,21 @@ const memories = [
         dateLabel: "20 sierpnia 2024",
         coords: [51.207, 16.1553],
         description: "Kolejne miejsce na mapie, które pojawi się wraz z przesunięciem osi czasu.",
-        images: [
-            "assets/images/wyjazd1.jpg"
-        ]
+        images: imagesByMemory[""] || []
     }
 ];
 
-// 2. Playlistę podmień na swoje pliki w assets/audio/
-const playlist = [
-    {
-        title: "Utwór 1 — Tytuł",
-        src: "assets/audio/track1.mp3"
-    },
-    {
-        title: "Utwór 2 — Tytuł",
-        src: "assets/audio/track2.mp3"
+// Dane z js/media.js (z zabezpieczeniem, gdyby plik był pusty)
+const activePlaylist = typeof playlist !== "undefined" ? playlist : [];
+const activeImagesByMemory = typeof imagesByMemory !== "undefined" ? imagesByMemory : {};
+
+function getMemoryImages(memory) {
+    const generated = activeImagesByMemory[String(memory.id)];
+    if (Array.isArray(generated) && generated.length > 0) {
+        return generated;
     }
-];
+    return memory.images || [];
+}
 
 // --- MAPA LEAFLET ---
 const map = L.map("map", {
@@ -61,7 +57,7 @@ function openMemoryDrawer(memory) {
     memoryDescription.textContent = memory.description;
 
     memoryGallery.innerHTML = "";
-    (memory.images || []).forEach((imgSrc) => {
+    getMemoryImages(memory).forEach((imgSrc) => {
         const img = document.createElement("img");
         img.src = imgSrc;
         img.alt = memory.title;
@@ -139,12 +135,12 @@ let currentTrackIndex = 0;
 let isSeeking = false;
 
 function loadTrack(index, autoPlay = false) {
-    if (!playlist.length) {
+    if (!activePlaylist.length) {
         trackTitle.textContent = "Brak utworu";
         return;
     }
-    currentTrackIndex = (index + playlist.length) % playlist.length;
-    const track = playlist[currentTrackIndex];
+    currentTrackIndex = (index + activePlaylist.length) % activePlaylist.length;
+    const track = activePlaylist[currentTrackIndex];
     audio.src = track.src;
     trackTitle.textContent = track.title;
     progressBar.value = 0;
@@ -159,7 +155,7 @@ function updatePlayButton() {
 }
 
 playBtn.addEventListener("click", () => {
-    if (!playlist.length) return;
+    if (!activePlaylist.length) return;
     if (!audio.src) {
         loadTrack(currentTrackIndex, true);
         return;
@@ -201,6 +197,6 @@ progressBar.addEventListener("change", () => {
     isSeeking = false;
 });
 
-if (playlist.length) {
+if (activePlaylist.length) {
     loadTrack(0, false);
 }
