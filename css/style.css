@@ -620,7 +620,18 @@ body {
         border: 1px solid rgba(255, 110, 165, 0.28);
         padding-bottom: 20px;
         transform: translateY(calc(100% + 40px));
+        transform: translateY(105%);
+        visibility: hidden;
+        pointer-events: none;
+        transition: transform 0.28s ease, visibility 0s linear 0.28s;
     }
+
+    #memory-drawer.open {
+         transform: translateY(0);
+         visibility: visible;
+         pointer-events: auto;
+         transition: transform 0.28s ease, visibility 0s linear 0s;
+     }
 }
 
 #volume-bar {
