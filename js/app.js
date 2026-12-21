@@ -90,7 +90,9 @@ function closeMemoryDrawer() {
     setTimelineVisibility(true);
 }
 
-closeDrawerBtn.addEventListener("click", closeMemoryDrawer);
+if (closeDrawerBtn) {
+    closeDrawerBtn.addEventListener("click", closeMemoryDrawer);
+}
 map.on("click", closeMemoryDrawer);
 
 // --- OŚ CZASU I PINESKI ---
@@ -102,9 +104,11 @@ const timelineSlider = document.getElementById("timeline-slider");
 const timelineLabel = document.getElementById("timeline-label");
 const timelineDate = document.getElementById("timeline-date");
 
-timelineSlider.min = 0;
-timelineSlider.max = sortedMemories.length;
-timelineSlider.value = sortedMemories.length;
+if (timelineSlider) {
+    timelineSlider.min = 0;
+    timelineSlider.max = sortedMemories.length;
+    timelineSlider.value = 0;
+}
 
 function renderPinsUpTo(count) {
     markersLayer.clearLayers();
@@ -140,24 +144,26 @@ function renderPinsUpTo(count) {
         );
     }
 
-    if (count === 0) {
-        timelineLabel.textContent = "Początek";
-        timelineDate.textContent = "";
-    } else if (count >= sortedMemories.length) {
-        timelineLabel.textContent = "Wszystkie momenty";
-        const last = sortedMemories[sortedMemories.length - 1];
-        timelineDate.textContent = last ? last.dateLabel : "";
-    } else {
-        const current = sortedMemories[count - 1];
-        timelineLabel.textContent = `Do: ${current.title}`;
-        timelineDate.textContent = current.dateLabel;
+    if (timelineLabel && timelineDate) {
+        if (count === 0) {
+            timelineLabel.textContent = "Początek";
+            timelineDate.textContent = "";
+        } else if (count >= sortedMemories.length) {
+            timelineLabel.textContent = "Wszystkie momenty";
+            const last = sortedMemories[sortedMemories.length - 1];
+            timelineDate.textContent = last ? last.dateLabel : "";
+        } else {
+            const current = sortedMemories[count - 1];
+            timelineLabel.textContent = `Do: ${current.title}`;
+            timelineDate.textContent = current.dateLabel;
+        }
     }
 }
 
 if (resetViewBtn) {
     resetViewBtn.addEventListener("click", (e) => {
         e.stopPropagation();
-        const visible = sortedMemories.slice(0, Number(timelineSlider.value));
+        const visible = sortedMemories.slice(0, Number(timelineSlider ? timelineSlider.value : 0));
         if (visible.length > 0) {
             const bounds = L.latLngBounds(visible.map((m) => m.coords));
             map.fitBounds(bounds, {
@@ -171,89 +177,13 @@ if (resetViewBtn) {
     });
 }
 
-timelineSlider.addEventListener("input", (e) => {
-    renderPinsUpTo(Number(e.target.value));
-});
+if (timelineSlider) {
+    timelineSlider.addEventListener("input", (e) => {
+        renderPinsUpTo(Number(e.target.value));
+    });
+}
 
 renderPinsUpTo(sortedMemories.length);
-
-// --- ODTWARZACZ MUZYKI ---
-const audio = document.getElementById("audio-element");
-const trackTitle = document.getElementById("track-title");
-const playBtn = document.getElementById("play-btn");
-const prevBtn = document.getElementById("prev-btn");
-const nextBtn = document.getElementById("next-btn");
-const progressBar = document.getElementById("progress-bar");
-
-let currentTrackIndex = 0;
-let isSeeking = false;
-
-function loadTrack(index, autoPlay = false) {
-    if (!activePlaylist.length) {
-        trackTitle.textContent = "Brak utworu";
-        return;
-    }
-    currentTrackIndex = (index + activePlaylist.length) % activePlaylist.length;
-    const track = activePlaylist[currentTrackIndex];
-    audio.src = track.src;
-    trackTitle.textContent = track.title;
-    progressBar.value = 0;
-
-    if (autoPlay) {
-        audio.play().catch(() => {});
-    }
-}
-
-function updatePlayButton() {
-    playBtn.textContent = audio.paused ? "▶" : "⏸";
-}
-
-playBtn.addEventListener("click", () => {
-    if (!activePlaylist.length) return;
-    if (!audio.src) {
-        loadTrack(currentTrackIndex, true);
-        return;
-    }
-    if (audio.paused) {
-        audio.play().catch(() => {});
-    } else {
-        audio.pause();
-    }
-});
-
-prevBtn.addEventListener("click", () => {
-    loadTrack(currentTrackIndex - 1, !audio.paused);
-});
-
-nextBtn.addEventListener("click", () => {
-    loadTrack(currentTrackIndex + 1, !audio.paused);
-});
-
-audio.addEventListener("play", updatePlayButton);
-audio.addEventListener("pause", updatePlayButton);
-audio.addEventListener("ended", () => {
-    loadTrack(currentTrackIndex + 1, true);
-});
-
-audio.addEventListener("timeupdate", () => {
-    if (isSeeking || !audio.duration) return;
-    progressBar.value = (audio.currentTime / audio.duration) * 100;
-});
-
-progressBar.addEventListener("input", () => {
-    isSeeking = true;
-});
-
-progressBar.addEventListener("change", () => {
-    if (audio.duration) {
-        audio.currentTime = (Number(progressBar.value) / 100) * audio.duration;
-    }
-    isSeeking = false;
-});
-
-if (activePlaylist.length) {
-    loadTrack(0, false);
-}
 
 window.addEventListener("resize", () => {
     map.invalidateSize();
@@ -282,7 +212,6 @@ setTimeout(() => map.invalidateSize(), 100);
         const el = document.createElement("span");
         el.className = "ambient-heart";
 
-        // Część malutka (tło/gwiezdny pył), część średnia, kilka większych
         const tier = Math.random();
         const size =
             tier < 0.55
@@ -325,7 +254,7 @@ setTimeout(() => map.invalidateSize(), 100);
     if (!container) return;
 
     const palette = ["#ff4d8d", "#ff75a8", "#ff9ebb", "#e879f9", "#f472b6"];
-    const count = (window.innerWidth < 768 ? 14 : 22)*5;
+    const count = (window.innerWidth < 768 ? 14 : 22) * 5;
     const fragment = document.createDocumentFragment();
 
     for (let i = 0; i < count; i++) {
@@ -336,7 +265,6 @@ setTimeout(() => map.invalidateSize(), 100);
         const x = (5 + Math.random() * 90).toFixed(2);
         const y = (10 + Math.random() * 80).toFixed(2);
 
-        // Losowy kierunek lotu (w górę, po skosie albo lekko w bok)
         const angle = (-Math.PI * 0.85) + Math.random() * (Math.PI * 0.7);
         const distance = 65 + Math.random() * 115;
         const tx = (Math.cos(angle) * distance).toFixed(1);
@@ -368,22 +296,184 @@ setTimeout(() => map.invalidateSize(), 100);
     container.replaceChildren(fragment);
 })();
 
+// --- ODTWARZACZ MUZYKI (START PO 1s, OD ZERA, GŁOŚNOŚĆ 20%) ---
+const audio = document.getElementById("audio-element");
+const trackTitle = document.getElementById("track-title");
+const playBtn = document.getElementById("play-btn");
+const prevBtn = document.getElementById("prev-btn");
+const nextBtn = document.getElementById("next-btn");
+const progressBar = document.getElementById("progress-bar");
 const volumeBar = document.getElementById("volume-bar");
+
 const VOLUME_STORAGE_KEY = "lcards_player_volume";
+const DEFAULT_VOLUME = 0.2;
 
-if (volumeBar) {
-    const savedVolume = Number(localStorage.getItem(VOLUME_STORAGE_KEY));
-    const initialVolume =
-        !Number.isNaN(savedVolume) && savedVolume >= 0 && savedVolume <= 1
-            ? savedVolume
-            : Number(volumeBar.value);
+let currentTrackIndex = 0;
+let isSeeking = false;
+let fallbackBound = false;
 
-    audio.volume = initialVolume;
-    volumeBar.value = String(initialVolume);
+localStorage.removeItem(VOLUME_STORAGE_KEY);
+
+function syncButton() {
+    if (!playBtn || !audio) return;
+    playBtn.textContent = audio.paused ? "▶" : "⏸";
+}
+
+function setPlayerVolume(rawValue) {
+    const vol = Math.min(1, Math.max(0, Number(rawValue)));
+    if (Number.isNaN(vol)) return;
+    if (audio) {
+        audio.volume = vol;
+        audio.muted = vol === 0;
+    }
+    if (volumeBar) {
+        volumeBar.value = String(vol);
+    }
+}
+
+if (volumeBar && audio) {
+    setPlayerVolume(DEFAULT_VOLUME);
 
     volumeBar.addEventListener("input", (e) => {
-        const vol = Number(e.target.value);
-        audio.volume = vol;
+        const vol = Math.min(1, Math.max(0, Number(e.target.value)));
+        if (Number.isNaN(vol)) return;
+        setPlayerVolume(vol);
         localStorage.setItem(VOLUME_STORAGE_KEY, String(vol));
     });
+}
+
+function bindFirstInteractionFallback() {
+    if (fallbackBound) return;
+    fallbackBound = true;
+
+    const resumeOnce = () => {
+        fallbackBound = false;
+        document.removeEventListener("pointerdown", resumeOnce, true);
+        document.removeEventListener("keydown", resumeOnce, true);
+        if (audio && audio.src && audio.paused) {
+            try {
+                audio.currentTime = 0;
+            } catch (_) {}
+            audio.play().catch(() => {});
+        }
+    };
+
+    document.addEventListener("pointerdown", resumeOnce, { capture: true, once: true });
+    document.addEventListener("keydown", resumeOnce, { capture: true, once: true });
+}
+
+function tryStartFromZero() {
+    if (!audio || !audio.src) return;
+    try {
+        audio.currentTime = 0;
+    } catch (_) {}
+    if (progressBar) progressBar.value = 0;
+
+    const p = audio.play();
+    if (p && typeof p.catch === "function") {
+        p.catch(() => {
+            bindFirstInteractionFallback();
+        });
+    }
+}
+
+function loadTrack(index, autoPlay = false) {
+    if (!audio || !Array.isArray(activePlaylist) || !activePlaylist.length) {
+        if (trackTitle) trackTitle.textContent = "Brak utworu";
+        syncButton();
+        return;
+    }
+
+    currentTrackIndex = (index + activePlaylist.length) % activePlaylist.length;
+    const track = activePlaylist[currentTrackIndex];
+
+    audio.src = track.src;
+    if (trackTitle) trackTitle.textContent = track.title;
+    if (progressBar) progressBar.value = 0;
+
+    audio.addEventListener(
+        "loadedmetadata",
+        () => {
+            try {
+                audio.currentTime = 0;
+            } catch (_) {}
+        },
+        { once: true }
+    );
+
+    if (autoPlay) {
+        tryStartFromZero();
+    } else {
+        audio.pause();
+        syncButton();
+    }
+}
+
+if (playBtn && audio) {
+    playBtn.addEventListener("click", () => {
+        if (!Array.isArray(activePlaylist) || !activePlaylist.length) return;
+        if (!audio.src) {
+            loadTrack(currentTrackIndex, true);
+            return;
+        }
+        if (audio.paused) {
+            audio.play().catch(() => {});
+        } else {
+            audio.pause();
+        }
+    });
+}
+
+if (prevBtn) {
+    prevBtn.addEventListener("click", () => {
+        loadTrack(currentTrackIndex - 1, audio ? !audio.paused : false);
+    });
+}
+
+if (nextBtn) {
+    nextBtn.addEventListener("click", () => {
+        loadTrack(currentTrackIndex + 1, audio ? !audio.paused : false);
+    });
+}
+
+if (audio) {
+    audio.addEventListener("play", syncButton);
+    audio.addEventListener("pause", syncButton);
+    audio.addEventListener("ended", () => {
+        loadTrack(currentTrackIndex + 1, true);
+    });
+
+    audio.addEventListener("timeupdate", () => {
+        if (isSeeking || !audio.duration || !progressBar) return;
+        progressBar.value = (audio.currentTime / audio.duration) * 100;
+    });
+}
+
+if (progressBar && audio) {
+    progressBar.addEventListener("input", () => {
+        isSeeking = true;
+    });
+
+    progressBar.addEventListener("change", () => {
+        if (audio.duration) {
+            audio.currentTime = (Number(progressBar.value) / 100) * audio.duration;
+        }
+        isSeeking = false;
+    });
+}
+
+function scheduleInitialAutoplay() {
+    if (!audio || !Array.isArray(activePlaylist) || !activePlaylist.length) return;
+
+    loadTrack(0, false);
+
+    setTimeout(() => {
+        tryStartFromZero();
+    }, 1000);
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", scheduleInitialAutoplay, { once: true });
+} else {
+    scheduleInitialAutoplay();
 }
