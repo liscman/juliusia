@@ -183,7 +183,7 @@ if (timelineSlider) {
     });
 }
 
-renderPinsUpTo(sortedMemories.length);
+renderPinsUpTo(0);
 
 window.addEventListener("resize", () => {
     map.invalidateSize();
