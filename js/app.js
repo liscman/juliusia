@@ -346,20 +346,24 @@ function bindFirstInteractionFallback() {
     if (fallbackBound) return;
     fallbackBound = true;
 
+    playBtn?.classList.add("needs-interaction");
+    playBtn?.setAttribute("title", "Kliknij, aby włączyć muzykę");
+
     const resumeOnce = () => {
         fallbackBound = false;
         document.removeEventListener("pointerdown", resumeOnce, true);
         document.removeEventListener("keydown", resumeOnce, true);
+
+        playBtn?.classList.remove("needs-interaction");
+        playBtn?.removeAttribute("title");
+
         if (audio && audio.src && audio.paused) {
-            try {
-                audio.currentTime = 0;
-            } catch (_) {}
             audio.play().catch(() => {});
         }
     };
 
-    document.addEventListener("pointerdown", resumeOnce, { capture: true, once: true });
-    document.addEventListener("keydown", resumeOnce, { capture: true, once: true });
+    document.addEventListener("pointerdown", resumeOnce, true);
+    document.addEventListener("keydown", resumeOnce, true);
 }
 
 function tryStartFromZero() {
